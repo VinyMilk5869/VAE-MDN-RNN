@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World Model Car Demo (VAE + MDN-RNN + Controller)</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="layout">
+    <header class="hero">
+      <div>
+        <h1>World Model: CarRacing en tiempo real</h1>
+        <p>
+          Demo interactiva basada en el enfoque 2018: <strong>VAE</strong> para comprimir imagen,
+          <strong>MDN-RNN</strong> para imaginar el siguiente estado, y <strong>Controller</strong>
+          para conducir.
+        </p>
+      </div>
+      <img src="/static/imgs/controller.png" alt="Arquitectura controller">
+    </header>
+
+    <section class="controls">
+      <button id="btn-play">Start</button>
+      <button id="btn-pause">Pause</button>
+      <button id="btn-reset">Reset</button>
+      <label>
+        Temperature
+        <input id="temperature" type="range" min="0.2" max="2.0" step="0.05" value="0.85">
+        <span id="temperature-value">0.85</span>
+      </label>
+      <label>
+        FPS
+        <input id="fps" type="range" min="2" max="30" step="1" value="8">
+        <span id="fps-value">8</span>
+      </label>
+    </section>
+
+    <section class="frames">
+      <article>
+        <h2>Mundo real (env)</h2>
+        <img id="frame-real" class="real-feed" alt="Mundo real" src="/assets-img/CarRacing.gif?v=3" onerror="this.onerror=null;this.src='/static/imgs/CarRacing_web.gif?v=3';">
+      </article>
+      <article>
+        <h2>Reconstruccion VAE</h2>
+        <img id="frame-recon" class="model-feed" alt="Reconstruccion VAE">
+      </article>
+      <article>
+        <h2>Mundo imaginado (MDN-RNN)</h2>
+        <img id="frame-dream" class="model-feed" alt="Mundo imaginado">
+      </article>
+    </section>
+
+    <section class="metrics">
+      <div><span>Estado:</span><strong id="m-paused">paused</strong></div>
+      <div><span>Episodio:</span><strong id="m-episode">0</strong></div>
+      <div><span>Step:</span><strong id="m-step">0</strong></div>
+      <div><span>Reward acumulado:</span><strong id="m-reward">0.00</strong></div>
+      <div><span>Reward ultimo frame:</span><strong id="m-last-reward">0.00</strong></div>
+      <div><span>Error mundo (dream vs real):</span><strong id="m-error">0.00</strong></div>
+      <div><span>||h|| oculto:</span><strong id="m-hidden">0.00</strong></div>
+      <div><span>Action [steer, gas, brake]:</span><strong id="m-action">[0,0,0]</strong></div>
+    </section>
+
+    <section class="explain">
+      <h2>Que estas viendo</h2>
+      <ol>
+        <li><strong>VAE:</strong> toma el frame real y lo codifica en un vector latente z (32D).</li>
+        <li><strong>Controller:</strong> usa [z, h] para producir accion continua (giro, gas, freno).</li>
+        <li><strong>MDN-RNN:</strong> recibe (z, accion, h) y predice distribucion del siguiente z.</li>
+        <li><strong>Mundo imaginado:</strong> se muestrea z<sub>t+1</sub> y el VAE lo decodifica a imagen.</li>
+        <li><strong>Error mundo:</strong> distancia media entre frame imaginado y reconstruccion real.</li>
+      </ol>
+      <p>
+        Si bajas <em>temperature</em> el modelo imagina trayectorias mas conservadoras. Si la subes,
+        la imaginacion es mas diversa y ruidosa.
+      </p>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
